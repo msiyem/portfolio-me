@@ -26,13 +26,15 @@ const setTheme = (mode) => {
   document.body.setAttribute("data-theme", mode);
   if (themeToggle) {
     themeToggle.setAttribute("aria-pressed", mode === "dark");
-    themeToggle.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+    themeToggle.setAttribute(
+      "aria-label",
+      mode === "dark" ? "Switch to light mode" : "Switch to dark mode",
+    );
   }
 };
 
 const storedTheme = localStorage.getItem(themeStorageKey);
-const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-const initialTheme = storedTheme || (prefersDark ? "dark" : "light");
+const initialTheme = storedTheme || "dark";
 setTheme(initialTheme);
 
 if (themeToggle) {
@@ -133,6 +135,28 @@ let changeText = () => {
 changeText();
 setInterval(changeText, 3000);
 
+// Scroll to Top Button
+const scrollToTopBtn = document.getElementById("scrollToTop");
+
+if (scrollToTopBtn) {
+  // Show/hide button on scroll
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 300) {
+      scrollToTopBtn.classList.add("visible");
+    } else {
+      scrollToTopBtn.classList.remove("visible");
+    }
+  });
+
+  // Scroll to top on click
+  scrollToTopBtn.addEventListener("click", () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  });
+}
+
 // EmailJS Contact Form
 (function () {
   emailjs.init({
@@ -166,7 +190,6 @@ if (contactForm) {
             formMessage.className = "form-message success";
             formMessage.style.display = "block";
 
-            
             setTimeout(() => {
               formMessage.style.display = "none";
             }, 5000);
