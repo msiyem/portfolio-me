@@ -135,6 +135,102 @@ let changeText = () => {
 changeText();
 setInterval(changeText, 3000);
 
+const animateCounters = () => {
+  const cpNumbers = document.querySelectorAll(".cp-number");
+  const ratingElements = document.querySelectorAll(".rating");
+
+  const counterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          cpNumbers.forEach((element) => {
+            if (!element.classList.contains("counted")) {
+              const targetText = element.textContent;
+              const targetNumber = parseInt(targetText.replace(/\D/g, ""));
+              const hasPlus = targetText.includes("+");
+
+              animateCounter(element, targetNumber, 1000, hasPlus);
+              element.classList.add("counted");
+            }
+          });
+
+          ratingElements.forEach((element) => {
+            if (!element.classList.contains("rated")) {
+              const ratingText = element.textContent;
+              const ratingMatch = ratingText.match(/(\d{3,4})/);
+
+              if (ratingMatch) {
+                const ratingValue = parseInt(ratingMatch[1]);
+                const originalText = element.textContent;
+
+                animateRating(element, ratingValue, 1000, originalText);
+                element.classList.add("rated");
+              }
+            }
+          });
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.3 },
+  );
+
+  const solvingSection = document.getElementById("solving");
+  if (solvingSection) {
+    counterObserver.observe(solvingSection);
+  }
+};
+
+// Counter animation function for problem counts
+const animateCounter = (element, target, duration, hasPlus = false) => {
+  const start = 0;
+  const startTime = performance.now();
+
+  const updateCounter = (currentTime) => {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    const current = Math.floor(progress * target);
+    element.textContent = current + (hasPlus ? "+" : "");
+
+    if (progress < 1) {
+      requestAnimationFrame(updateCounter);
+    } else {
+      element.textContent = target + (hasPlus ? "+" : "");
+    }
+  };
+
+  requestAnimationFrame(updateCounter);
+};
+
+// Counter animation function for rating numbers
+const animateRating = (element, target, duration, originalText) => {
+  const startTime = performance.now();
+
+  const updateRating = (currentTime) => {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    const current = Math.floor(progress * target);
+    const newText = originalText.replace(/\d{3,4}/, current);
+    element.textContent = newText;
+
+    if (progress < 1) {
+      requestAnimationFrame(updateRating);
+    } else {
+      element.textContent = originalText;
+    }
+  };
+
+  requestAnimationFrame(updateRating);
+};
+
+// Initialize counter animations when DOM is ready
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", animateCounters);
+} else {
+  animateCounters();
+}
 
 const scrollToTopBtn = document.getElementById("scrollToTop");
 
@@ -147,7 +243,6 @@ if (scrollToTopBtn) {
     }
   });
 
-  
   scrollToTopBtn.addEventListener("click", () => {
     window.scrollTo({
       top: 0,
@@ -174,7 +269,6 @@ if (contactForm) {
     if (btnText) btnText.style.display = "none";
     if (btnLoading) btnLoading.style.display = "inline-flex";
     if (formMessage) formMessage.style.display = "none";
-
 
     emailjs
       .sendForm("service_kdvd90j", "template_iavruwd", this)
