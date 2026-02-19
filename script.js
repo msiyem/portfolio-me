@@ -135,11 +135,10 @@ let changeText = () => {
 changeText();
 setInterval(changeText, 3000);
 
-// Scroll to Top Button
+
 const scrollToTopBtn = document.getElementById("scrollToTop");
 
 if (scrollToTopBtn) {
-  // Show/hide button on scroll
   window.addEventListener("scroll", () => {
     if (window.scrollY > 300) {
       scrollToTopBtn.classList.add("visible");
@@ -148,7 +147,7 @@ if (scrollToTopBtn) {
     }
   });
 
-  // Scroll to top on click
+  
   scrollToTopBtn.addEventListener("click", () => {
     window.scrollTo({
       top: 0,
@@ -157,7 +156,6 @@ if (scrollToTopBtn) {
   });
 }
 
-// EmailJS Contact Form
 (function () {
   emailjs.init({
     publicKey: "0PiQCGvdBz-_ur88D",
@@ -173,17 +171,15 @@ if (contactForm) {
   contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
 
-    // Show loading state
     if (btnText) btnText.style.display = "none";
     if (btnLoading) btnLoading.style.display = "inline-flex";
     if (formMessage) formMessage.style.display = "none";
 
-    // Send email using EmailJS
+
     emailjs
       .sendForm("service_kdvd90j", "template_iavruwd", this)
       .then(
         function () {
-          // Success
           if (formMessage) {
             formMessage.textContent =
               "✓ Message sent successfully! I'll get back to you soon.";
@@ -197,7 +193,6 @@ if (contactForm) {
           contactForm.reset();
         },
         function (error) {
-          // Error
           if (formMessage) {
             formMessage.textContent =
               "Failed to send message. Please try again or email me directly.";
@@ -212,7 +207,6 @@ if (contactForm) {
         },
       )
       .finally(function () {
-        // Reset button state
         if (btnText) btnText.style.display = "inline";
         if (btnLoading) btnLoading.style.display = "none";
       });
